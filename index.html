@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统警告信息系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            overflow: hidden;
+            position: relative;
+            height: 100vh;
+            animation: backgroundPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes backgroundPulse {
+            0% { filter: brightness(1); }
+            50% { filter: brightness(0.8); }
+            100% { filter: brightness(1); }
+        }
+
+        .warning-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .modal {
+            position: absolute;
+            background: rgba(30, 30, 30, 0.92);
+            border: 1px solid rgba(255, 50, 50, 0.8);
+            border-radius: 8px;
+            padding: 20px;
+            min-width: 320px;
+            max-width: 400px;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+            animation: modalAppear 0.3s ease-out;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.visible {
+            opacity: 1;
+        }
+
+        @keyframes modalAppear {
+            0% {
+                transform: scale(0.9) translateY(10px);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 50, 50, 0.4);
+        }
+
+        /* 精致图标系统 */
+        .warning-icon {
+            width: 28px;
+            height: 28px;
+            margin-right: 10px;
+            position: relative;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* 图标1: 红色脉冲警告 */
+        .icon-warning-red {
+            background: radial-gradient(circle, #ff0000 40%, #660000 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.9);
+        }
+
+        .icon-warning-red::before {
+            content: '!';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-weight: bold;
+            font-size: 18px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        /* 图标2: 黄色闪烁警告 */
+        .icon-warning-yellow {
+            background: radial-gradient(circle, #ffcc00 40%, #996600 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.9);
+            animation: pulseYellow 1s infinite;
+        }
+
+        .icon-warning-yellow::before {
+            content: '⚠';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        @keyframes pulseYellow {
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(255, 204, 0, 0.9); }
+            50% { transform: scale(1.15); box-shadow: 0 0 30px rgba(255, 204, 0, 1); }
+            100% { transform: scale(1); box-shadow: 0 0 20px rgba(255, 204, 0, 0.9); }
+        }
+
+        /* 图标3: 骷髅头危险图标 */
+        .icon-skull {
+            background: radial-gradient(circle, #ffffff 30%, #666666 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+            animation: pulseWhite 1.2s infinite;
+        }
+
+        .icon-skull::before {
+            content: '☠';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ff0000;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        @keyframes pulseWhite {
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(255, 255, 255, 0.8); }
+            50% { transform: scale(1.1); box-shadow: 0 0 30px rgba(255, 255, 255, 1); }
+            100% { transform: scale(1); box-shadow: 0 0 20px rgba(255, 255, 255, 0.8); }
+        }
+
+        /* 图标4: 生物危害图标 */
+        .icon-biohazard {
+            background: radial-gradient(circle, #00ff00 30%, #004400 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.8);
+            animation: pulseGreen 0.8s infinite;
+        }
+
+        .icon-biohazard::before {
+            content: '☣';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #000;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        @keyframes pulseGreen {
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(0, 255, 0, 0.8); }
+            50% { transform: scale(1.2); box-shadow: 0 0 35px rgba(0, 255, 0, 1); }
+            100% { transform: scale(1); box-shadow: 0 0 20px rgba(0, 255, 0, 0.8); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .modal-title {
+            color: #ff3333;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 15px rgba(255, 0, 0, 0.8);
+            flex: 1;
+        }
+
+        .modal-close {
+            background: rgba(255, 50, 50, 0.2);
+            border: 1px solid rgba(255, 100, 100, 0.6);
+            color: #ffaaaa;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 100, 100, 0.4);
+            border-color: rgba(255, 150, 150, 0.8);
+            color: #ffffff;
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            color: #ffaa77;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* 假进度条样式 */
+        .progress-container {
+            margin: 15px 0;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 50, 50, 0.4);
+            border-radius: 4px;
+            height: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000 0%, #ff6600 50%, #ff0000 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            position: relative;
+            animation: progressGlow 1.5s infinite;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes progressGlow {
+            0% { box-shadow: 0 0 10px rgba(255, 0, 0, 0.6); }
+            50% { box-shadow: 0 0 20px rgba(255, 0, 0, 0.9); }
+            100% { box-shadow: 0 0 10px rgba(255, 0, 0, 0.6); }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 11px;
+            font-weight: bold;
+            text-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+            z-index: 10;
+        }
+
+        .modal-footer {
+            margin-top: 15px;
+            text-align: right;
+        }
+
+        .modal-button {
+            background: linear-gradient(45deg, #ff0000, #cc0000);
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.4);
+        }
+
+        .modal-button:hover {
+            background: linear-gradient(45deg, #ff3333, #ff0000);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.7);
+            transform: translateY(-1px);
+        }
+
+        .modal-button:active {
+            transform: translateY(1px);
+            box-shadow: 0 0 5px rgba(255, 0, 0, 0.3);
+        }
+
+        .modal-button.secondary {
+            background: linear-gradient(45deg, #444, #333);
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-button.secondary:hover {
+            background: linear-gradient(45deg, #555, #444);
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+        }
+
+        /* 音频控制按钮 - 隐藏 */
+        .audio-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 0, 0, 0.8);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 10000;
+            font-size: 14px;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.6);
+            transition: all 0.3s;
+            display: none; /* 隐藏按钮 */
+        }
+
+        .audio-control:hover {
+            background: rgba(255, 0, 0, 1);
+            transform: scale(1.05);
+        }
+
+        .audio-control.muted {
+            background: rgba(128, 128, 128, 0.8);
+            box-shadow: 0 0 10px rgba(128, 128, 128, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="warning-container" id="warningContainer"></div>
+    
+    <!-- 音频控制按钮（已隐藏，可保留或删除该标签） -->
+    <button class="audio-control" id="audioControl">🔊 音效: 开启</button>
+
+    <script>
+        // 预设文案列表
+        const warningTexts = [
+            `系统警告！检测到异常活动！
+请立即断开网络连接！`,
+
+            `严重漏洞扫描仪警告！
+发现未知威胁！`,
+
+            `紧急通知！
+你的电脑已被攻破！`,
+
+            `防火墙已失效！
+系统正在崩溃中...`,
+
+            `病毒入侵警报！
+请立即关闭电脑！`,
+
+            `系统完整性已被破坏！
+数据正在泄露...`,
+
+            `检测到rootkit！
+完全系统接管中...`,
+
+            `硬盘加密被破坏！
+所有文件即将被删除！`,
+
+            `网络连接已被劫持！
+键盘记录器活动检测！`,
+
+            `BIOS已被感染！
+这是最后的警告！`,
+
+            `系统内核已损坏！
+无法恢复的错误...`,
+
+            `内存完整性检查失败！
+代码注入检测！`,
+
+            `引导扇区被修改！
+系统无法启动！`,
+
+            `注册表已损坏！
+系统配置丢失...`,
+
+            `关键服务已停止！
+系统防护已失效！`,
+
+            `检测到勒索软件活动！
+立即备份重要数据！`,
+
+            `系统时间被篡改！
+认证证书已失效！`,
+
+            `硬件完整性检查失败！
+物理访问检测！`,
+
+            `网络摄像头已被激活！
+未知进程正在录音！`,
+
+            `系统文件被替换！
+操作系统不可信！`,
+
+            `安全模式已损坏！
+无法进入安全环境！`,
+
+            `系统还原点被删除！
+无法回滚更改！`,
+
+            `主引导记录被覆盖！
+硬盘将无法访问！`,
+
+            `系统锁定已被绕过！
+管理员权限已泄露！`,
+
+            `检测到键盘记录器！
+所有输入被监控！`
+        ];
+
+        let zIndexCounter = 1000;
+        let modalCount = 0;
+        
+        // 音效系统 - 默认启用
+        let audioEnabled = true;
+        let audioContext = null;
+        let oscillator = null;
+
+        // 初始化音频系统
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+                console.log('音频系统初始化失败');
+                audioEnabled = false;
+            }
+        }
+
+        // 播放警告音效
+        function playWarningSound() {
+            if (!audioEnabled || !audioContext) return;
+            
+            try {
+                const osc = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                osc.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                // 生成随机的警告音调
+                const frequency = 200 + Math.random() * 400; // 200-600Hz
+                
+                osc.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                osc.type = 'sine';
+                
+                // 设置音量渐变
+                gainNode.gain.setValueAtTime(0.03, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.3);
+                
+                osc.start(audioContext.currentTime);
+                osc.stop(audioContext.currentTime + 0.3);
+            } catch (e) {
+                console.log('音效播放失败:', e);
+            }
+        }
+
+        // 页面加载后自动初始化音频
+        window.addEventListener('load', function() {
+            initAudio();
+        });
+
+        function getRandomPosition() {
+            const container = document.getElementById('warningContainer');
+            const containerRect = container.getBoundingClientRect();
+            
+            const maxX = containerRect.width - 400;
+            const maxY = containerRect.height - 200;
+            
+            const x = Math.max(0, Math.floor(Math.random() * maxX));
+            const y = Math.max(0, Math.floor(Math.random() * maxY));
+            
+            return { x, y };
+        }
+
+        function getRandomText() {
+            return warningTexts[Math.floor(Math.random() * warningTexts.length)];
+        }
+
+        // 获取随机图标类
+        function getRandomIconClass() {
+            const iconClasses = ['icon-warning-red', 'icon-warning-yellow', 'icon-skull', 'icon-biohazard'];
+            return iconClasses[Math.floor(Math.random() * iconClasses.length)];
+        }
+
+        // 创建假进度条HTML
+        function createProgressBar() {
+            const progressId = `progress-${Date.now()}`;
+            const progressValue = 60 + Math.random() * 35; // 60-95%
+            
+            return {
+                html: `
+                    <div class="progress-container">
+                        <div class="progress-bar" id="${progressId}"></div>
+                        <div class="progress-text">系统破坏进度: 0%</div>
+                    </div>
+                `,
+                id: progressId,
+                targetValue: progressValue
+            };
+        }
+
+        function createModal() {
+            const container = document.getElementById('warningContainer');
+            const position = getRandomPosition();
+            const text = getRandomText();
+            const iconClass = getRandomIconClass();
+            const progress = createProgressBar();
+            
+            // 创建弹窗元素
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.left = position.x + 'px';
+            modal.style.top = position.y + 'px';
+            modal.style.zIndex = zIndexCounter++;
+            
+            const modalId = `warning-modal-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+            modal.id = modalId;
+            
+            // 创建弹窗内容
+            modal.innerHTML = `
+                <div class="modal-header">
+                    <div class="warning-icon ${iconClass}"></div>
+                    <div class="modal-title">系统安全警告</div>
+                    <button class="modal-close" onclick="closeModal('${modalId}')">×</button>
+                </div>
+                <div class="modal-content">
+                    ${text}
+                    ${progress.html}
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-button secondary" onclick="closeModal('${modalId}')">忽略</button>
+                    <button class="modal-button" onclick="emergencyShutdown('${modalId}')">立即处理</button>
+                </div>
+            `;
+            
+            container.appendChild(modal);
+            modalCount++;
+            
+            // 触发现身动画
+            setTimeout(() => {
+                modal.classList.add('visible');
+            }, 10);
+            
+            // 播放警告音效
+            setTimeout(() => {
+                playWarningSound();
+            }, 100);
+            
+            // 启动进度条动画
+            setTimeout(() => {
+                animateProgressBar(progress.id, progress.targetValue);
+            }, 500);
+            
+            if (modalCount > 50) {
+                removeOldModals(5);
+            }
+        }
+
+        // 进度条动画函数
+        function animateProgressBar(progressId, targetValue) {
+            const progressBar = document.getElementById(progressId);
+            if (!progressBar) return;
+            
+            const textElement = progressBar.parentElement.querySelector('.progress-text');
+            let currentValue = 0;
+            const increment = targetValue / 50; // 分成50步完成
+            
+            const interval = setInterval(() => {
+                currentValue += increment;
+                if (currentValue >= targetValue) {
+                    currentValue = targetValue;
+                    clearInterval(interval);
+                    // 完成后闪烁提示
+                    progressBar.style.animation = 'progressGlow 0.5s infinite';
+                    if (textElement) {
+                        textElement.textContent = '系统破坏完成!';
+                        textElement.style.color = '#ff0000';
+                        textElement.style.fontWeight = 'bold';
+                    }
+                }
+                
+                if (progressBar) {
+                    progressBar.style.width = currentValue + '%';
+                    if (textElement) {
+                        textElement.textContent = `系统破坏进度: ${Math.floor(currentValue)}%`;
+                    }
+                }
+            }, 100); // 每100ms更新一次
+        }
+
+        function removeOldModals(count) {
+            const container = document.getElementById('warningContainer');
+            const modals = container.querySelectorAll('.modal');
+            
+            for (let i = 0; i < Math.min(count, modals.length); i++) {
+                modals[i].classList.remove('visible');
+                setTimeout(() => {
+                    if (modals[i] && modals[i].parentNode) {
+                        modals[i].remove();
+                        modalCount--;
+                    }
+                }, 300);
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('visible');
+                setTimeout(() => {
+                    if (modal.parentNode) {
+                        modal.remove();
+                        modalCount--;
+                    }
+                }, 300);
+            }
+        }
+
+        function emergencyShutdown(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                const button = modal.querySelector('.modal-button');
+                button.textContent = '处理中...';
+                button.disabled = true;
+                button.style.background = '#ffaa00';
+                
+                setTimeout(() => {
+                    button.textContent = '处理失败！';
+                    button.style.background = '#ff0000';
+                    
+                    setTimeout(() => {
+                        button.textContent = '立即处理';
+                        button.disabled = false;
+                        button.style.background = 'linear-gradient(45deg, #ff0000, #cc0000)';
+                    }, 3000);
+                }, 2000);
+            }
+        }
+
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'F12' || 
+                (e.ctrlKey && e.shiftKey && e.key === 'I') || 
+                (e.ctrlKey && e.shiftKey && e.key === 'J') ||
+                (e.ctrlKey && e.key === 'u')) {
+                e.preventDefault();
+            }
+        });
+
+        setTimeout(() => {
+            createModal();
+            
+            setInterval(() => {
+                createModal();
+            }, 60);
+        }, 2000);
+    </script>
+</body>
+</html>
